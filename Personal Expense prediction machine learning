@@ -1,0 +1,52 @@
+import streamlit as st
+import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
+
+# -------------------------------
+# Load Dataset
+# -------------------------------
+df = pd.read_csv("expense_data.csv")
+
+# Features and Target
+X = df.drop("Expense", axis=1)
+y = df["Expense"]
+
+# -------------------------------
+# Train Model
+# -------------------------------
+model = RandomForestRegressor(n_estimators=200, random_state=42)
+model.fit(X, y)
+
+# -------------------------------
+# UI Design
+# -------------------------------
+st.set_page_config(page_title="Expense Predictor", page_icon="💸")
+
+st.title("💸 Personal Expense Prediction")
+st.write("Enter your monthly details to predict total expense")
+
+st.markdown("---")
+
+# Input Fields
+income = st.number_input("💰 Monthly Income", min_value=0)
+food = st.number_input("🍔 Food Expense", min_value=0)
+travel = st.number_input("🚗 Travel Expense", min_value=0)
+shopping = st.number_input("🛍️ Shopping Expense", min_value=0)
+bills = st.number_input("📄 Bills", min_value=0)
+
+st.markdown("---")
+
+# Prediction Button
+if st.button("🔮 Predict Expense"):
+    input_data = pd.DataFrame([[income, food, travel, shopping, bills]],
+                              columns=X.columns)
+
+    prediction = model.predict(input_data)[0]
+
+    st.success(f"💸 Estimated Monthly Expense: ₹ {prediction:.2f}")
+
+# -------------------------------
+# Footer
+# -------------------------------
+st.markdown("---")
+st.caption("Mini Project - Personal Expense Prediction using Machine Learning")
